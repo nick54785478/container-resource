@@ -7,7 +7,7 @@
 - [目錄結構總覽](#目錄結構總覽)
 - [各分類服務清單](#各分類服務清單)
   - [`rdbms/` — 關聯式資料庫](#rdbms--關聯式資料庫)（4）
-  - [`nosql/` — NoSQL 與快取](#nosql--nosql-與快取)（5）
+  - [`nosql/` — NoSQL、快取與事件資料庫](#nosql--nosql快取與事件資料庫)（5）
   - [`mq/` — 訊息佇列與事件串流](#mq--訊息佇列與事件串流)（3）
   - [`storage/` — 物件儲存與檔案傳輸](#storage--物件儲存與檔案傳輸)（3）
   - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（18）
@@ -88,7 +88,7 @@
 | `rdbms/mssql/mssql/` | Microsoft SQL Server 2022 | [README.md](./rdbms/mssql/mssql/README.md) |
 | `rdbms/postgres/` | PostgreSQL 16 單節點 | [README.md](./rdbms/postgres/README.md) |
 
-### `nosql/` — NoSQL 與快取
+### `nosql/` — NoSQL、快取與事件資料庫
 
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
@@ -191,7 +191,7 @@
 
 ### 前置需求
 - **Docker Desktop / Docker Engine** 與 **Docker Compose v2**
-- 使用 GPU 加速的環境（`architecture/ai/ollama`、`architecture/ai/rag`、`architecture/security/dlp`）需具備 NVIDIA 顯示卡與 **NVIDIA Container Toolkit**
+- 使用 GPU 加速的環境（`architecture/ai/ollama`、`architecture/ai/rag`、`architecture/ai/api-assistant`、`architecture/cdc/debezium-elk-ollama`、`architecture/security/dlp`）需具備 NVIDIA 顯示卡與 **NVIDIA Container Toolkit**
 
 ### 基本指令
 
