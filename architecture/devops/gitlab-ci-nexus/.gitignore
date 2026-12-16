@@ -1,0 +1,2 @@
+# 含實際註冊 Token 的 GitLab Runner 設定檔（請參考 config.toml.example）
+config.toml

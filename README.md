@@ -1,6 +1,6 @@
 # container-resource
 
-常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **29 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
+常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **31 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
 
 ## 快速導覽
 
@@ -10,7 +10,7 @@
   - [`nosql/` — NoSQL 與快取](#nosql--nosql-與快取)（5）
   - [`mq/` — 訊息佇列與事件串流](#mq--訊息佇列與事件串流)（3）
   - [`storage/` — 物件儲存與檔案傳輸](#storage--物件儲存與檔案傳輸)（3）
-  - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（13）
+  - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（15）
   - [`devtools/` — 開發與測試輔助工具](#devtools--開發與測試輔助工具)（1）
 - [通用操作與注意事項](#通用操作與注意事項)
 
@@ -49,18 +49,20 @@
 │   │   └── elk/                # Elasticsearch + Logstash + Kibana
 │   ├── cdc/                    # 資料同步 (Debezium + Kafka + PostgreSQL + MongoDB)
 │   ├── cqrs/                   # CQRS / Event Sourcing 架構
-│   │   └── pekko/              # Apache Pekko (Cassandra Write Side + PostgreSQL Read Side)
+│   │   └── cassandra-postgres/ # Cassandra (Write Side) + PostgreSQL (Read Side) 讀寫分離架構
 │   ├── workflow/               # BPMN / 工作流程引擎
 │   │   ├── flowable/           # Flowable UI + PostgreSQL 14
 │   │   └── camunda/            # Camunda BPM Run + MySQL 8.0
 │   ├── devops/                 # CI/CD 與 DevOps 平台
-│   │   └── gitlabci/           # GitLab CE + GitLab Runner + SonarQube + PostgreSQL
+│   │   ├── gitlabci/           # GitLab CE + GitLab Runner + SonarQube + PostgreSQL
+│   │   └── gitlab-ci-nexus/    # GitLab CE + Runner + SonarQube + Nexus 3 私有製品庫
 │   ├── ai/                     # AI / LLM 與 RAG 應用環境
 │   │   ├── ollama/             # Ollama (GPU) + Open WebUI
 │   │   └── rag/                # RAG Stack (Ollama + Open WebUI + pgvector + Redis)
 │   ├── bigdata/                # 大數據平台與分散式運算
 │   │   ├── hadoop/             # Hadoop (HDFS / YARN) + Hive + Spark + HBase + ZooKeeper
-│   │   └── modern-data-stack/  # 現代化雲原生資料架構 (MinIO + Spark 3.5 + Airflow + Kafka + Axon + PG + Redis)
+│   │   ├── modern-data-stack/  # 現代化雲原生資料架構 (MinIO + Spark 3.5 + Airflow + Kafka + Axon + PG + Redis)
+│   │   └── nifi/               # Apache NiFi 視覺化資料流與 ETL 引擎
 │   └── security/               # 資安與資料防護
 │       ├── dlp/                # DLP Local AI (Ollama + ONNX NER + DLP Module)
 │       └── kms/                # OpenBao KMS 金鑰管理服務
@@ -126,7 +128,7 @@
 
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
-| `architecture/cqrs/pekko/` | Apache Pekko CQRS 基礎設施（Cassandra Write Side + PostgreSQL Read Side） | [README.md](./architecture/cqrs/pekko/README.md) |
+| `architecture/cqrs/cassandra-postgres/` | CQRS 讀寫分離基礎設施（Cassandra Write Side + PostgreSQL Read Side，適用 Pekko 等框架） | [README.md](./architecture/cqrs/cassandra-postgres/README.md) |
 
 #### `architecture/workflow/` — BPMN / 工作流程引擎
 
@@ -140,6 +142,7 @@
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
 | `architecture/devops/gitlabci/` | GitLab CE + GitLab Runner + SonarQube + PostgreSQL CI/CD 環境（含圖文設定教學） | [README.md](./architecture/devops/gitlabci/README.md) |
+| `architecture/devops/gitlab-ci-nexus/` | GitLab CE + Runner + SonarQube + Nexus 3 私有製品庫（含 5 階段圖文建置文件） | [README.md](./architecture/devops/gitlab-ci-nexus/README.md) |
 
 #### `architecture/ai/` — AI / LLM 與 RAG 應用環境
 
@@ -154,6 +157,7 @@
 | :--- | :--- | :--- |
 | `architecture/bigdata/hadoop/` | Hadoop 大數據生態系（HDFS + YARN + Hive + Spark + HBase + ZooKeeper） | [README.md](./architecture/bigdata/hadoop/README.md) |
 | `architecture/bigdata/modern-data-stack/` | 取代 Hadoop 的現代化雲原生資料架構（MinIO + Spark 3.5 + Airflow + Kafka + Axon + PG + Redis） | [README.md](./architecture/bigdata/modern-data-stack/README.md) |
+| `architecture/bigdata/nifi/` | Apache NiFi 1.28.0 視覺化資料流整合與 ETL 引擎 | [README.md](./architecture/bigdata/nifi/README.md) |
 
 #### `architecture/security/` — 資安與資料防護
 

@@ -1,6 +1,6 @@
-# Apache Pekko CQRS / Event Sourcing (Cassandra + PostgreSQL)
+# CQRS / Event Sourcing Stack (Cassandra + PostgreSQL)
 
-基於 Docker Compose 建置的 **Apache Pekko Persistence & Projection** 基礎設施環境，採用 CQRS（Command Query Responsibility Segregation）讀寫分離架構：
+基於 Docker Compose 建置的 **CQRS（Command Query Responsibility Segregation）** 讀寫分離與 Event Sourcing 基礎設施環境（適用 Apache Pekko Persistence & Projection 等事件溯源框架）：
 
 - **Write Side（寫入端）**：使用 **Cassandra 4.1** 作為 Event Journal 與 Snapshot Store
 - **Read Side（讀取端）**：使用 **PostgreSQL 15** 作為 Projection 與 Dashboard View 查詢資料庫
@@ -8,7 +8,7 @@
 ## 目錄結構
 
 ```text
-architecture/cqrs/pekko/
+architecture/cqrs/cassandra-postgres/
 ├── docker-compose.yml
 ├── run.sh
 ├── 執行前動作.txt
