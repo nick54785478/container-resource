@@ -1,0 +1,141 @@
+services:
+  # 1. RustFS (Apache 2.0 開源 S3 相容物件儲存)
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: lgtm-rustfs
+    user: "0:0" # 本地開發環境直接以 root 運行避免 Named Volume 權限問題；生產環境建議改用 10001:10001
+    environment:
+      RUSTFS_ROOT_USER: admin
+      RUSTFS_ROOT_PASSWORD: adminpassword
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # RustFS Web Console
+    volumes:
+      - rustfs-data:/data
+      - rustfs-logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lgtm-net
+
+  # 使用相容 S3 的 mc 工具自動建立 Loki 與 Tempo 所需的 Buckets
+  rustfs-init:
+    image: minio/mc:latest
+    container_name: lgtm-rustfs-init
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://rustfs:9000 admin adminpassword;
+      mc mb --ignore-existing local/loki-data;
+      mc mb --ignore-existing local/tempo-data;
+      exit 0;
+      "
+    networks:
+      - lgtm-net
+
+  # 2. OpenTelemetry Collector (統一接收 OTLP 並分發至 LGTM)
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    container_name: lgtm-otel-collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317" # OTLP gRPC Receiver
+      - "4318:4318" # OTLP HTTP Receiver
+      - "8888:8888" # Collector 自身指標
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    networks:
+      - lgtm-net
+
+  # 3. Prometheus (Metrics 儲存與告警)
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    container_name: lgtm-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-remote-write-receiver
+      - --enable-feature=exemplar-storage
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - lgtm-net
+
+  # 4. Grafana Loki (Logs 儲存)
+  loki:
+    image: grafana/loki:3.3.0
+    container_name: lgtm-loki
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./loki-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki-data:/loki
+    ports:
+      - "3100:3100"
+    depends_on:
+      rustfs-init:
+        condition: service_completed_successfully
+    networks:
+      - lgtm-net
+
+  # 5. Grafana Tempo (Traces 儲存)
+  tempo:
+    image: grafana/tempo:2.6.1
+    container_name: lgtm-tempo
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./tempo-config.yaml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200" # Tempo HTTP Query API
+    depends_on:
+      rustfs-init:
+        condition: service_completed_successfully
+    networks:
+      - lgtm-net
+
+  # 6. Grafana (統一視覺化與三訊號關聯跳轉)
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: lgtm-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: adminpassword
+      GF_FEATURE_TOGGLES_ENABLE: traceqlEditor tempoSearch tempoBackendSearch
+    volumes:
+      - ./grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    networks:
+      - lgtm-net
+
+volumes:
+  rustfs-data:
+  rustfs-logs:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:
+
+networks:
+  lgtm-net:
+    driver: bridge
