@@ -1,6 +1,6 @@
 # container-resource
 
-常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **31 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
+常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **34 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
 
 ## 快速導覽
 
@@ -10,7 +10,7 @@
   - [`nosql/` — NoSQL 與快取](#nosql--nosql-與快取)（5）
   - [`mq/` — 訊息佇列與事件串流](#mq--訊息佇列與事件串流)（3）
   - [`storage/` — 物件儲存與檔案傳輸](#storage--物件儲存與檔案傳輸)（3）
-  - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（15）
+  - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（18）
   - [`devtools/` — 開發與測試輔助工具](#devtools--開發與測試輔助工具)（1）
 - [通用操作與注意事項](#通用操作與注意事項)
 
@@ -47,9 +47,13 @@
 │   ├── observability/          # 可觀測性與日誌分析
 │   │   ├── otel-lgtm-stack/    # OTel Collector + Loki / Grafana / Tempo / Prometheus + RustFS
 │   │   └── elk/                # Elasticsearch + Logstash + Kibana
-│   ├── cdc/                    # 資料同步 (Debezium + Kafka + PostgreSQL + MongoDB)
+│   ├── cdc/                    # 資料同步 (CDC)
+│   │   ├── debezium-mongodb/   # Debezium + Kafka + PostgreSQL + MongoDB
+│   │   └── debezium-elk-ollama/ # Debezium + Kafka + Logstash + ELK 9.2 + Ollama (知識庫即時同步)
 │   ├── cqrs/                   # CQRS / Event Sourcing 架構
 │   │   └── cassandra-postgres/ # Cassandra (Write Side) + PostgreSQL (Read Side) 讀寫分離架構
+│   ├── microservices/          # 微服務治理與分散式交易
+│   │   └── seata/              # Seata 1.8 TC + Nacos 2.3 + MySQL 8 + Redis 7.2
 │   ├── workflow/               # BPMN / 工作流程引擎
 │   │   ├── flowable/           # Flowable UI + PostgreSQL 14
 │   │   └── camunda/            # Camunda BPM Run + MySQL 8.0
@@ -58,7 +62,8 @@
 │   │   └── gitlab-ci-nexus/    # GitLab CE + Runner + SonarQube + Nexus 3 私有製品庫
 │   ├── ai/                     # AI / LLM 與 RAG 應用環境
 │   │   ├── ollama/             # Ollama (GPU) + Open WebUI
-│   │   └── rag/                # RAG Stack (Ollama + Open WebUI + pgvector + Redis)
+│   │   ├── rag/                # RAG Stack (Ollama + Open WebUI + pgvector + Redis)
+│   │   └── api-assistant/      # API 智能助手 (PostgreSQL pgvector + Ollama + MCP Server)
 │   ├── bigdata/                # 大數據平台與分散式運算
 │   │   ├── hadoop/             # Hadoop (HDFS / YARN) + Hive + Spark + HBase + ZooKeeper
 │   │   ├── modern-data-stack/  # 現代化雲原生資料架構 (MinIO + Spark 3.5 + Airflow + Kafka + Axon + PG + Redis)
@@ -122,13 +127,20 @@
 
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
-| `architecture/cdc/` | Debezium Connect + Kafka + PostgreSQL + MongoDB CDC 環境 | [README.md](./architecture/cdc/README.md) |
+| `architecture/cdc/debezium-mongodb/` | Debezium Connect + Kafka + PostgreSQL + MongoDB CDC 環境（含圖文與技術文件） | [README.md](./architecture/cdc/debezium-mongodb/README.md) |
+| `architecture/cdc/debezium-elk-ollama/` | Debezium + Kafka + Logstash + ELK 9.2.8 + Ollama 知識庫即時同步與向量檢索環境 | [README.md](./architecture/cdc/debezium-elk-ollama/README.md) |
 
 #### `architecture/cqrs/` — CQRS / Event Sourcing 架構
 
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
 | `architecture/cqrs/cassandra-postgres/` | CQRS 讀寫分離基礎設施（Cassandra Write Side + PostgreSQL Read Side，適用 Pekko 等框架） | [README.md](./architecture/cqrs/cassandra-postgres/README.md) |
+
+#### `architecture/microservices/` — 微服務治理與分散式交易
+
+| 專案 / 目錄 | 說明 | README |
+| :--- | :--- | :--- |
+| `architecture/microservices/seata/` | Seata 1.8 分散式交易環境（Seata TC + Nacos 2.3 + MySQL 8 + Redis 7.2，含架構說明） | [README.md](./architecture/microservices/seata/README.md) |
 
 #### `architecture/workflow/` — BPMN / 工作流程引擎
 
@@ -150,6 +162,7 @@
 | :--- | :--- | :--- |
 | `architecture/ai/ollama/` | Ollama（NVIDIA GPU）+ Open WebUI 本地推論環境 | [README.md](./architecture/ai/ollama/README.md) |
 | `architecture/ai/rag/` | RAG Stack（Ollama + Open WebUI + PostgreSQL pgvector + Redis） | [README.md](./architecture/ai/rag/README.md) |
+| `architecture/ai/api-assistant/` | API 智能助手基礎設施（PostgreSQL pgvector + Ollama + MCP Server 預留） | [README.md](./architecture/ai/api-assistant/README.md) |
 
 #### `architecture/bigdata/` — 大數據平台與分散式運算
 

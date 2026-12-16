@@ -9,7 +9,7 @@
 ## 目錄結構
 
 ```text
-architecture/cdc/
+architecture/cdc/debezium-mongodb/
 ├── docker-compose.yml
 ├── postgres-connector.json
 ├── run.sh
