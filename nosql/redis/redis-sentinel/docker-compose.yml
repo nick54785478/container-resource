@@ -1,0 +1,120 @@
+version: "3.9"
+
+services:
+  redis-master:
+    image: redis:7.2
+    container_name: redis-master
+    hostname: redis-master
+    command: >
+      redis-server
+      --appendonly yes
+      --requirepass redis123
+      --masterauth redis123
+      --protected-mode no
+    ports:
+      - "6379:6379"
+    networks:
+      redis-net:
+        aliases:
+          - redis-master
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis123", "ping"]
+      interval: 10s    # 從 2s 改為 10s
+      timeout: 5s      # 稍微拉長 timeout
+      retries: 5       # 減少重試次數
+
+  redis-replica-1:
+    image: redis:7.2
+    container_name: redis-replica-1
+    hostname: redis-replica-1
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    command: >
+      redis-server
+      --replicaof redis-master 6379
+      --requirepass redis123
+      --masterauth redis123
+      --protected-mode no
+    ports:
+      - "6380:6379" # 曝露 Port 以確保 Failover 後外部也能連線
+    networks:
+      redis-net:
+        aliases:
+          - redis-replica-1
+
+  redis-replica-2:
+    image: redis:7.2
+    container_name: redis-replica-2
+    hostname: redis-replica-2
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    command: >
+      redis-server
+      --replicaof redis-master 6379
+      --requirepass redis123
+      --masterauth redis123
+      --protected-mode no
+    ports:
+      - "6381:6379" # 曝露 Port
+    networks:
+      redis-net:
+        aliases:
+          - redis-replica-2
+
+  redis-sentinel-1:
+    image: redis:7.2
+    container_name: redis-sentinel-1
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    # 關鍵修正：將唯讀的 template 複製成獨立的 conf 並賦予寫入權限
+    command: >
+      sh -c "cp /etc/sentinel-template.conf /etc/sentinel.conf 
+      && chmod 666 /etc/sentinel.conf 
+      && redis-sentinel /etc/sentinel.conf"
+    volumes:
+      - ./sentinel.conf:/etc/sentinel-template.conf:ro
+    ports:
+      - "26379:26379"
+    networks:
+      - redis-net
+
+  redis-sentinel-2:
+    image: redis:7.2
+    container_name: redis-sentinel-2
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    command: >
+      sh -c "cp /etc/sentinel-template.conf /etc/sentinel.conf 
+      && chmod 666 /etc/sentinel.conf 
+      && redis-sentinel /etc/sentinel.conf"
+    volumes:
+      - ./sentinel.conf:/etc/sentinel-template.conf:ro
+    ports:
+      - "26380:26379"
+    networks:
+      - redis-net
+
+  redis-sentinel-3:
+    image: redis:7.2
+    container_name: redis-sentinel-3
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    command: >
+      sh -c "cp /etc/sentinel-template.conf /etc/sentinel.conf 
+      && chmod 666 /etc/sentinel.conf 
+      && redis-sentinel /etc/sentinel.conf"
+    volumes:
+      - ./sentinel.conf:/etc/sentinel-template.conf:ro
+    ports:
+      - "26381:26379"
+    networks:
+      - redis-net
+
+networks:
+  redis-net:
+    driver: bridge

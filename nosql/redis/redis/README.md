@@ -5,7 +5,7 @@
 ## 目錄結構
 
 ```text
-redis/
+nosql/redis/redis/
 ├── docker-compose.yml
 └── run.sh
 ```

@@ -1,0 +1,5 @@
+# GitLab 執行期產生的設定、日誌、SSH 金鑰與儲存庫資料
+gitlab/
+
+# 含實際註冊 Token 的 GitLab Runner 設定檔（請參考 config.toml.example）
+runner-config/config.toml

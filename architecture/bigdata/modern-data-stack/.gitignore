@@ -1,0 +1,4 @@
+# Airflow 執行期日誌與 Python 快取
+airflow/logs/
+**/__pycache__/
+*.pyc

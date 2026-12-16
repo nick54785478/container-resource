@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    command: --transaction-isolation=READ-COMMITTED
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: camunda
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3310:3306"
+    networks:
+      - camunda-net
+    #restart: always
+
+  camunda:
+    image: camunda/camunda-bpm-platform:run-latest
+    container_name: local-camunda
+    ports:
+      - "8888:8080"
+    environment:
+      - DB_DRIVER=com.mysql.cj.jdbc.Driver
+      - DB_URL=jdbc:mysql://mysql:3306/camunda?sendFractionalSeconds=false
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - CAMUNDA_SKIP_ISOLATION_LEVEL_CHECK=true
+    depends_on:
+      - mysql
+    #restart: always
+    networks:
+      - camunda-net
+    entrypoint: >
+      sh -c "
+        echo 'Waiting for MySQL...';
+        until nc -z mysql 3306;
+        do sleep 2; done;
+        echo 'MySQL is up!';
+        ./camunda.sh"
+    
+volumes:
+  mysql-data:
+
+networks:
+  camunda-net:
+    driver: bridge

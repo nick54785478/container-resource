@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # Write Side (Event Journal & Snapshot Store)
+  # ==========================================
+  pekko-collab-cassandra:
+    image: cassandra:4.1
+    container_name: pekko-collab-cassandra
+    ports:
+      - "9042:9042" # DBeaver 連線請用這個 Port
+    environment:
+      - CASSANDRA_CLUSTER_NAME=PekkoCollabCluster
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      # 限制本機開發時的記憶體佔用
+      - HEAP_NEWSIZE=256M
+      - MAX_HEAP_SIZE=1024M
+    volumes:
+      - pekko-collab-cassandra-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "[ $$(nodetool statusgossip) = running ]"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - pekko-collab-network
+
+  # ==========================================
+  # Read Side (Projection & Dashboard View)
+  # ==========================================
+  pekko-collab-postgres:
+    image: postgres:15-alpine
+    container_name: pekko-collab-postgres
+    ports:
+      - "5432:5432" # DBeaver 連線請用這個 Port
+    environment:
+      - POSTGRES_DB=pekko_read_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - pekko-collab-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # 這裡的 -U 也已經同步改為 postgres，確保健康檢查能順利通過
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pekko_read_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pekko-collab-network
+
+volumes:
+  pekko-collab-cassandra-data:
+  pekko-collab-postgres-data:
+
+networks:
+  pekko-collab-network:
+    name: pekko-collab-network
+    driver: bridge

@@ -1,0 +1,60 @@
+# Redis Sentinel 高可用架構（1 Master + 2 Replicas + 3 Sentinels）
+
+基於 Docker Compose 建置的 **Redis 7.2 Sentinel** 高可用（HA）與自動故障轉移（Failover）環境。
+
+## 目錄結構
+
+```text
+nosql/redis/redis-sentinel/
+├── docker-compose.yml
+├── sentinel.conf
+├── run.sh
+└── README.md
+```
+
+## 服務與連接埠
+
+| 角色 | 容器名稱 | Image | 連接埠 | 備註 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Redis Master** | `redis-master` | `redis:7.2` | `6379` | 啟用 AOF 持久化，密碼 `redis123` |
+| **Redis Replica 1** | `redis-replica-1` | `redis:7.2` | `6380` → `6379` | 複製自 `redis-master`，密碼 `redis123` |
+| **Redis Replica 2** | `redis-replica-2` | `redis:7.2` | `6381` → `6379` | 複製自 `redis-master`，密碼 `redis123` |
+| **Sentinel 1** | `redis-sentinel-1` | `redis:7.2` | `26379` | 監控 `mymaster`（Quorum = `2`） |
+| **Sentinel 2** | `redis-sentinel-2` | `redis:7.2` | `26380` → `26379` | 監控 `mymaster`（Quorum = `2`） |
+| **Sentinel 3** | `redis-sentinel-3` | `redis:7.2` | `26381` → `26379` | 監控 `mymaster`（Quorum = `2`） |
+
+> 每個 Sentinel 容器啟動時會將唯讀範本 [`sentinel.conf`](./sentinel.conf) 複製到容器內 `/etc/sentinel.conf` 並賦予寫入權限，避免 Failover 時修改設定檔發生唯讀錯誤，同時不汙染本機範本檔。
+
+## Sentinel 關鍵設定（[`sentinel.conf`](./sentinel.conf)）
+
+- **主節點名稱**：`mymaster`（監控目標 `redis-master:6379`，法定人數 Quorum `2`）
+- **認證密碼**：`redis123`
+- **DNS 解析**：啟用 `sentinel resolve-hostnames yes` 與 `sentinel announce-hostnames yes`
+- **Failover 參數**：`down-after-milliseconds 3000`（3 秒無回應判定主觀下線）、`failover-timeout 10000`（10 秒）、`parallel-syncs 1`
+
+## 快速啟動
+
+```bash
+docker compose up -d
+# 或執行
+./run.sh
+```
+
+停止服務：
+
+```bash
+docker compose down
+```
+
+## 常用驗證指令
+
+```bash
+# 查看主從複製狀態
+docker exec -it redis-master redis-cli -a redis123 INFO replication
+
+# 查詢 Sentinel 當前監控的 Master 資訊
+docker exec -it redis-sentinel-1 redis-cli -p 26379 SENTINEL get-master-addr-by-name mymaster
+
+# 模擬 Master 故障測試自動 Failover
+docker stop redis-master
+```

@@ -1,6 +1,20 @@
 # container-resource
 
-常用開發與基礎設施服務的 Docker Compose 資源集合，依中間件類型與架構用途分層管理。
+常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **29 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
+
+## 快速導覽
+
+- [目錄結構總覽](#目錄結構總覽)
+- [各分類服務清單](#各分類服務清單)
+  - [`rdbms/` — 關聯式資料庫](#rdbms--關聯式資料庫)（4）
+  - [`nosql/` — NoSQL 與快取](#nosql--nosql-與快取)（5）
+  - [`mq/` — 訊息佇列與事件串流](#mq--訊息佇列與事件串流)（3）
+  - [`storage/` — 物件儲存與檔案傳輸](#storage--物件儲存與檔案傳輸)（3）
+  - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（13）
+  - [`devtools/` — 開發與測試輔助工具](#devtools--開發與測試輔助工具)（1）
+- [通用操作與注意事項](#通用操作與注意事項)
+
+---
 
 ## 目錄結構總覽
 
@@ -10,24 +24,48 @@
 │   ├── mysql/
 │   │   ├── mysql/              # MySQL 8.0 單節點
 │   │   └── mysql-cluster/      # MySQL 8.0 主從架構
-│   └── mssql/
-│       └── mssql/              # SQL Server 2022
-├── nosql/                      # NoSQL 與快取
+│   ├── mssql/
+│   │   └── mssql/              # SQL Server 2022
+│   └── postgres/               # PostgreSQL 16 單節點
+├── nosql/                      # NoSQL、快取與事件資料庫
 │   ├── mongodb/                # MongoDB 7 + Mongo Express
-│   └── redis/                  # Redis
+│   ├── redis/
+│   │   ├── redis/              # Redis 單節點
+│   │   └── redis-sentinel/     # Redis 7.2 Sentinel 高可用架構 (1M + 2R + 3S)
+│   ├── eventstoredb/           # EventStoreDB 事件儲存資料庫
+│   └── axon-server/            # Axon Server 事件儲存與訊息路由
 ├── mq/                         # 訊息佇列與事件串流
 │   ├── kafka/
 │   │   ├── kafka/              # Kafka 單節點 (KRaft) + Kafka UI
 │   │   └── kafka集群/          # Kafka 3 節點集群 + ZooKeeper + Kafka Manager
 │   └── rabbitmq/               # RabbitMQ 3 + Management UI
-├── storage/                    # 物件儲存
+├── storage/                    # 物件儲存與檔案傳輸
 │   ├── minio/                  # MinIO (S3 相容)
-│   └── rustfs/                 # RustFS (S3 相容)
-└── architecture/               # 複合架構與平台整合
-    ├── observability/          # 可觀測性與日誌分析
-    │   ├── otel-lgtm-stack/    # OTel Collector + Loki / Grafana / Tempo / Prometheus + RustFS
-    │   └── elk/                # Elasticsearch + Logstash + Kibana
-    └── cdc/                    # 資料同步 (Debezium + Kafka + PostgreSQL + MongoDB)
+│   ├── rustfs/                 # RustFS (S3 相容)
+│   └── file-storage/           # SFTP / FTP / FTPS + FileBrowser + MSSQL 模擬環境
+├── architecture/               # 複合架構與平台整合
+│   ├── observability/          # 可觀測性與日誌分析
+│   │   ├── otel-lgtm-stack/    # OTel Collector + Loki / Grafana / Tempo / Prometheus + RustFS
+│   │   └── elk/                # Elasticsearch + Logstash + Kibana
+│   ├── cdc/                    # 資料同步 (Debezium + Kafka + PostgreSQL + MongoDB)
+│   ├── cqrs/                   # CQRS / Event Sourcing 架構
+│   │   └── pekko/              # Apache Pekko (Cassandra Write Side + PostgreSQL Read Side)
+│   ├── workflow/               # BPMN / 工作流程引擎
+│   │   ├── flowable/           # Flowable UI + PostgreSQL 14
+│   │   └── camunda/            # Camunda BPM Run + MySQL 8.0
+│   ├── devops/                 # CI/CD 與 DevOps 平台
+│   │   └── gitlabci/           # GitLab CE + GitLab Runner + SonarQube + PostgreSQL
+│   ├── ai/                     # AI / LLM 與 RAG 應用環境
+│   │   ├── ollama/             # Ollama (GPU) + Open WebUI
+│   │   └── rag/                # RAG Stack (Ollama + Open WebUI + pgvector + Redis)
+│   ├── bigdata/                # 大數據平台與分散式運算
+│   │   ├── hadoop/             # Hadoop (HDFS / YARN) + Hive + Spark + HBase + ZooKeeper
+│   │   └── modern-data-stack/  # 現代化雲原生資料架構 (MinIO + Spark 3.5 + Airflow + Kafka + Axon + PG + Redis)
+│   └── security/               # 資安與資料防護
+│       ├── dlp/                # DLP Local AI (Ollama + ONNX NER + DLP Module)
+│       └── kms/                # OpenBao KMS 金鑰管理服務
+└── devtools/                   # 開發與測試輔助工具
+    └── mailhog/                # MailHog 本地 SMTP 測試伺服器
 ```
 
 ---
@@ -41,13 +79,17 @@
 | `rdbms/mysql/mysql/` | MySQL 8.0 單節點 | [README.md](./rdbms/mysql/mysql/README.md) |
 | `rdbms/mysql/mysql-cluster/` | MySQL 8.0 Master-Slave 主從架構 | [README.md](./rdbms/mysql/mysql-cluster/README.md) |
 | `rdbms/mssql/mssql/` | Microsoft SQL Server 2022 | [README.md](./rdbms/mssql/mssql/README.md) |
+| `rdbms/postgres/` | PostgreSQL 16 單節點 | [README.md](./rdbms/postgres/README.md) |
 
 ### `nosql/` — NoSQL 與快取
 
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
 | `nosql/mongodb/` | MongoDB 7 + Mongo Express | [README.md](./nosql/mongodb/README.md) |
-| `nosql/redis/` | Redis 本地快取服務 | [README.md](./nosql/redis/README.md) |
+| `nosql/redis/redis/` | Redis 本地快取服務（單節點） | [README.md](./nosql/redis/redis/README.md) |
+| `nosql/redis/redis-sentinel/` | Redis 7.2 Sentinel 高可用架構（1 Master + 2 Replicas + 3 Sentinels） | [README.md](./nosql/redis/redis-sentinel/README.md) |
+| `nosql/eventstoredb/` | EventStoreDB 事件儲存資料庫 | [README.md](./nosql/eventstoredb/README.md) |
+| `nosql/axon-server/` | Axon Server 事件儲存與訊息路由（Web Console + gRPC） | [README.md](./nosql/axon-server/README.md) |
 
 ### `mq/` — 訊息佇列與事件串流
 
@@ -57,12 +99,13 @@
 | `mq/kafka/kafka集群/` | Kafka 3 節點集群 + ZooKeeper + Kafka Manager | [README.md](./mq/kafka/kafka集群/README.md) |
 | `mq/rabbitmq/` | RabbitMQ 3 (含 Management UI) | [README.md](./mq/rabbitmq/README.md) |
 
-### `storage/` — 物件儲存
+### `storage/` — 物件儲存與檔案傳輸
 
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
 | `storage/minio/` | MinIO S3 相容物件儲存 | [README.md](./storage/minio/README.md) |
 | `storage/rustfs/` | RustFS S3 相容物件儲存 | [README.md](./storage/rustfs/README.md) |
+| `storage/file-storage/` | SFTP / FTP / FTPS 模擬伺服器 + FileBrowser UI + MSSQL 2022 | [README.md](./storage/file-storage/README.md) |
 
 ### `architecture/` — 複合架構與平台整合
 
@@ -70,8 +113,8 @@
 
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
-| `architecture/observability/otel-lgtm-stack/` | OpenTelemetry Collector + LGTM Stack + RustFS（含完整驗收文件） | [README.md](./architecture/observability/otel-lgtm-stack/README.md) |
-| `architecture/observability/elk/` | Elasticsearch + Logstash + Kibana (v8.12.2) | [README.md](./architecture/observability/elk/README.md) |
+| `architecture/observability/otel-lgtm-stack/` | OpenTelemetry Collector + LGTM Stack + RustFS（含完整圖文驗收指南） | [README.md](./architecture/observability/otel-lgtm-stack/README.md) |
+| `architecture/observability/elk/` | Elasticsearch + Logstash + Kibana (v8.12.2，含測試與 Data View 指南) | [README.md](./architecture/observability/elk/README.md) |
 
 #### `architecture/cdc/` — 資料同步（CDC）
 
@@ -79,9 +122,61 @@
 | :--- | :--- | :--- |
 | `architecture/cdc/` | Debezium Connect + Kafka + PostgreSQL + MongoDB CDC 環境 | [README.md](./architecture/cdc/README.md) |
 
+#### `architecture/cqrs/` — CQRS / Event Sourcing 架構
+
+| 專案 / 目錄 | 說明 | README |
+| :--- | :--- | :--- |
+| `architecture/cqrs/pekko/` | Apache Pekko CQRS 基礎設施（Cassandra Write Side + PostgreSQL Read Side） | [README.md](./architecture/cqrs/pekko/README.md) |
+
+#### `architecture/workflow/` — BPMN / 工作流程引擎
+
+| 專案 / 目錄 | 說明 | README |
+| :--- | :--- | :--- |
+| `architecture/workflow/flowable/` | Flowable UI + PostgreSQL 14 流程引擎 | [README.md](./architecture/workflow/flowable/README.md) |
+| `architecture/workflow/camunda/` | Camunda BPM Run + MySQL 8.0 流程引擎 | [README.md](./architecture/workflow/camunda/README.md) |
+
+#### `architecture/devops/` — CI/CD 與 DevOps 平台
+
+| 專案 / 目錄 | 說明 | README |
+| :--- | :--- | :--- |
+| `architecture/devops/gitlabci/` | GitLab CE + GitLab Runner + SonarQube + PostgreSQL CI/CD 環境（含圖文設定教學） | [README.md](./architecture/devops/gitlabci/README.md) |
+
+#### `architecture/ai/` — AI / LLM 與 RAG 應用環境
+
+| 專案 / 目錄 | 說明 | README |
+| :--- | :--- | :--- |
+| `architecture/ai/ollama/` | Ollama（NVIDIA GPU）+ Open WebUI 本地推論環境 | [README.md](./architecture/ai/ollama/README.md) |
+| `architecture/ai/rag/` | RAG Stack（Ollama + Open WebUI + PostgreSQL pgvector + Redis） | [README.md](./architecture/ai/rag/README.md) |
+
+#### `architecture/bigdata/` — 大數據平台與分散式運算
+
+| 專案 / 目錄 | 說明 | README |
+| :--- | :--- | :--- |
+| `architecture/bigdata/hadoop/` | Hadoop 大數據生態系（HDFS + YARN + Hive + Spark + HBase + ZooKeeper） | [README.md](./architecture/bigdata/hadoop/README.md) |
+| `architecture/bigdata/modern-data-stack/` | 取代 Hadoop 的現代化雲原生資料架構（MinIO + Spark 3.5 + Airflow + Kafka + Axon + PG + Redis） | [README.md](./architecture/bigdata/modern-data-stack/README.md) |
+
+#### `architecture/security/` — 資安與資料防護
+
+| 專案 / 目錄 | 說明 | README |
+| :--- | :--- | :--- |
+| `architecture/security/dlp/` | DLP Local AI 敏感資料防護環境（Ollama + ONNX NER + DLP Module） | [README.md](./architecture/security/dlp/README.md) |
+| `architecture/security/kms/` | OpenBao 金鑰管理服務（Raft 單節點 + 圖文初始化密鑰設定指南） | [README.md](./architecture/security/kms/README.md) |
+
+### `devtools/` — 開發與測試輔助工具
+
+| 專案 / 目錄 | 說明 | README |
+| :--- | :--- | :--- |
+| `devtools/mailhog/` | MailHog 本地 SMTP 測試伺服器與 Web UI | [README.md](./devtools/mailhog/README.md) |
+
 ---
 
-## 通用操作方式
+## 通用操作與注意事項
+
+### 前置需求
+- **Docker Desktop / Docker Engine** 與 **Docker Compose v2**
+- 使用 GPU 加速的環境（`architecture/ai/ollama`、`architecture/ai/rag`、`architecture/security/dlp`）需具備 NVIDIA 顯示卡與 **NVIDIA Container Toolkit**
+
+### 基本指令
 
 進入對應服務目錄後執行：
 
@@ -95,3 +190,6 @@ docker compose ps
 # 停止服務
 docker compose down
 ```
+
+### 連接埠衝突提醒
+多組環境共用常見預設連接埠（例如 PostgreSQL `5432`、Redis `6379`、Kafka `9092`、Web UI `3000` / `8080` / `8888` / `9000`），同時啟動多組服務時請先確認連接埠未重疊，或自行調整對應 `docker-compose.yml` 的 Host Port 對應。

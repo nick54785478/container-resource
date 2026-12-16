@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mailhog
+    ports:
+      - "1025:1025"   # SMTP port（應用程式要連這個發信）
+      - "8025:8025"   # Web UI port（用來查看信件）
