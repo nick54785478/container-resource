@@ -1,6 +1,6 @@
 # container-resource
 
-常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **34 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
+常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **35 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
 
 ## 快速導覽
 
@@ -10,7 +10,7 @@
   - [`nosql/` — NoSQL、快取與事件資料庫](#nosql--nosql快取與事件資料庫)（5）
   - [`mq/` — 訊息佇列與事件串流](#mq--訊息佇列與事件串流)（3）
   - [`storage/` — 物件儲存與檔案傳輸](#storage--物件儲存與檔案傳輸)（3）
-  - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（18）
+  - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（19）
   - [`devtools/` — 開發與測試輔助工具](#devtools--開發與測試輔助工具)（1）
 - [通用操作與注意事項](#通用操作與注意事項)
 
@@ -70,7 +70,9 @@
 │   │   └── nifi/               # Apache NiFi 視覺化資料流與 ETL 引擎
 │   └── security/               # 資安與資料防護
 │       ├── dlp/                # DLP Local AI (Ollama + ONNX NER + DLP Module)
-│       └── kms/                # OpenBao KMS 金鑰管理服務
+│       └── openbao/            # OpenBao 密鑰管理集合
+│           ├── openbao/        # OpenBao 單節點 (Raft)
+│           └── openbao-cluster/ # OpenBao 3 節點 HA 叢集 + Nginx LB
 └── devtools/                   # 開發與測試輔助工具
     └── mailhog/                # MailHog 本地 SMTP 測試伺服器
 ```
@@ -177,7 +179,8 @@
 | 專案 / 目錄 | 說明 | README |
 | :--- | :--- | :--- |
 | `architecture/security/dlp/` | DLP Local AI 敏感資料防護環境（Ollama + ONNX NER + DLP Module） | [README.md](./architecture/security/dlp/README.md) |
-| `architecture/security/kms/` | OpenBao 金鑰管理服務（Raft 單節點 + 圖文初始化密鑰設定指南） | [README.md](./architecture/security/kms/README.md) |
+| `architecture/security/openbao/openbao/` | OpenBao 2.6.6 單節點 Raft 密鑰管理服務（含圖文設定與 `config.hcl` 說明） | [README.md](./architecture/security/openbao/openbao/README.md) |
+| `architecture/security/openbao/openbao-cluster/` | OpenBao 2.6.6 3 節點 Raft HA 叢集 + Nginx LB（含 Failover 演練指南） | [README.md](./architecture/security/openbao/openbao-cluster/README.md) |
 
 ### `devtools/` — 開發與測試輔助工具
 

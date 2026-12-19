@@ -1,0 +1,2 @@
+# 避免將 OpenBao 初始化下載的 Unseal Keys 與 Root Token 金鑰檔提交至版控
+vault-cluster-*.json

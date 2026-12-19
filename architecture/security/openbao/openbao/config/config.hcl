@@ -9,7 +9,7 @@ listener "tcp" {
 
 storage "raft" {
   path    = "/openbao/file"
-  node_id = "kms-node-1"
+  node_id = "openbao-node-1"
 }
 
 api_addr     = "http://127.0.0.1:8200"

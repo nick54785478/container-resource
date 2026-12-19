@@ -1,0 +1,24 @@
+services:
+  openbao:
+    image: openbao/openbao:2.6.6
+    container_name: openbao
+    command: server
+    ports:
+      - "8200:8200"
+    volumes:
+      - ./config/config.hcl:/openbao/config/config.hcl:ro
+      - openbao-data:/openbao/file
+      - openbao-logs:/openbao/logs
+    networks:
+      - openbao-net
+
+volumes:
+  openbao-data:
+    name: openbao-data
+  openbao-logs:
+    name: openbao-logs
+
+networks:
+  openbao-net:
+    name: openbao-net
+    driver: bridge

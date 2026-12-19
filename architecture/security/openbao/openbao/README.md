@@ -1,11 +1,11 @@
-# KMS - OpenBao 密鑰管理服務
+# OpenBao 密鑰管理服務
 
-基於 Docker Compose 建置的 **OpenBao**（v2.6.6，HashiCorp Vault 開源分支）單節點 Raft 金鑰管理服務（KMS），提供 Web UI 與密鑰引擎管理功能。
+基於 Docker Compose 建置的 **OpenBao**（v2.6.6，HashiCorp Vault 開源分支）單節點 Raft 金鑰管理服務，提供 Web UI 與密鑰引擎管理功能。
 
 ## 目錄結構
 
 ```text
-architecture/security/kms/
+architecture/security/openbao/openbao/
 ├── docker-compose.yml
 ├── run.sh
 ├── config/
@@ -18,9 +18,9 @@ architecture/security/kms/
 
 | 服務 | Image | 容器名稱 | 連接埠 | 用途 |
 | :--- | :--- | :--- | :--- | :--- |
-| **OpenBao** | `openbao/openbao:2.6.6` | `kms-openbao` | `8200` | Web UI（[http://localhost:8200/ui/](http://localhost:8200/ui/)）與 HTTP API |
+| **OpenBao** | `openbao/openbao:2.6.6` | `openbao` | `8200` | Web UI（[http://localhost:8200/ui/](http://localhost:8200/ui/)）與 HTTP API |
 
-- 儲存後端：`raft`（單節點 `kms-node-1`，資料持久化於 `kms-openbao-data` Volume）
+- 儲存後端：`raft`（單節點 `openbao-node-1`，資料持久化於 `openbao-data` Volume）
 - 開發模式已於 [`config/config.hcl`](./config/config.hcl) 設定 `tls_disable = 1` 與 `ui = true`
 
 ## 快速啟動
@@ -49,7 +49,7 @@ docker compose down
 
 選擇第二個選項：**Create a new Raft cluster**（建立新的 Raft 叢集），然後點擊 **Next**。
 
-> 由於目前是全新的單節點（`kms-node-1`）首次初始化，尚無既有的 Raft 叢集可以加入。
+> 由於目前是全新的單節點（`openbao-node-1`）首次初始化，尚無既有的 Raft 叢集可以加入。
 
 ### 2. 設定分片並產生金鑰
 
@@ -94,8 +94,8 @@ docker compose down
 | `listener "tcp"` → `address` | `"0.0.0.0:8200"` | 對外提供 HTTP API 與 Web UI 的監聽位址與埠號 |
 | `listener "tcp"` → `cluster_address` | `"0.0.0.0:8201"` | Raft 叢集節點之間同步與轉發請求用的內部通訊埠號 |
 | `listener "tcp"` → `tls_disable` | `1` | 停用 TLS 加密（`1` 為關閉），方便本機開發測試；**生產環境務必改為 `0` 並配置 `tls_cert_file` 與 `tls_key_file`** |
-| `storage "raft"` → `path` | `"/openbao/file"` | 內建 Integrated Storage（Raft）的資料持久化目錄，對應 `docker-compose.yml` 中的 `kms-openbao-data` Volume |
-| `storage "raft"` → `node_id` | `"kms-node-1"` | 此節點在 Raft 叢集中的唯一識別名稱（多節點部署時各節點不可重複） |
+| `storage "raft"` → `path` | `"/openbao/file"` | 內建 Integrated Storage（Raft）的資料持久化目錄，對應 `docker-compose.yml` 中的 `openbao-data` Volume |
+| `storage "raft"` → `node_id` | `"openbao-node-1"` | 此節點在 Raft 叢集中的唯一識別名稱（多節點部署時各節點不可重複） |
 | `api_addr` | `"http://127.0.0.1:8200"` | 對外宣告的 API 存取位址，供客戶端或 HA 節點重新導向使用 |
 | `cluster_addr` | `"https://127.0.0.1:8201"` | 對外宣告的節點間叢集通訊位址，供其他 Raft 節點連線加入與同步使用 |
 
@@ -114,7 +114,7 @@ listener "tcp" {
 
 storage "raft" {
   path    = "/openbao/file"
-  node_id = "kms-node-1"
+  node_id = "openbao-node-1"
 }
 
 api_addr     = "http://127.0.0.1:8200"
