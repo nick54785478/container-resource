@@ -1,0 +1,79 @@
+# Compose 專案名稱：避免預設使用目錄名稱 "rabbitmq" 與其他專案衝突
+name: amqp-rabbitmq
+
+services:
+  rabbitmq:
+    # RabbitMQ 4.x 官方映像檔（含 Management UI，核心原生支援 AMQP 1.0）
+    image: rabbitmq:4-management
+    # 容器名稱，方便辨識與跨容器連線（如 amqp-rabbitmq4.x:5672）
+    container_name: amqp-rabbitmq4.x
+    # 固定 Erlang 節點主機名（不可含句點），避免重建容器時節點名改變影響資料目錄
+    hostname: amqp-rabbitmq
+    ports:
+      # AMQP 1.0 / 0.9.1 協定埠；可透過環境變數調整，避免與其他 Broker 撞埠
+      - "${RABBITMQ_AMQP_PORT:-5672}:5672"
+      # RabbitMQ Management Web UI 埠（預設 http://localhost:15672）
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    # 健康檢查：供其他服務搭配 depends_on (condition: service_healthy) 確認 Broker 已就緒
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # 使用 Docker Compose v2.23.1+ inline configs 掛載設定檔，不需額外維護外部檔案
+    configs:
+      - source: rabbitmq_conf
+        target: /etc/rabbitmq/rabbitmq.conf
+      - source: rabbitmq_definitions
+        target: /etc/rabbitmq/definitions.json
+
+configs:
+  # RabbitMQ 主設定：
+  # - loopback_users.guest = false：允許從宿主機瀏覽器與本機 App 以 guest 登入
+  # - load_definitions：指示啟動時自動匯入預建的帳號、權限與佇列定義
+  rabbitmq_conf:
+    content: |
+      loopback_users.guest = false
+      load_definitions = /etc/rabbitmq/definitions.json
+
+  # 預建拓撲與帳號定義（啟用 load_definitions 時，RabbitMQ 會忽略 RABBITMQ_DEFAULT_USER，須於此定義帳號與權限）
+  # - 預設帳號 / 密碼：guest / guest（administrator，已計算為 SHA-256 salted hash）
+  # - vhost: "/"（賦予 guest 完整 configure / write / read 權限）
+  # - queue: "demo.message.queue"（持久化 Quorum Queue，對應位址 /queues/demo.message.queue）
+  rabbitmq_definitions:
+    content: |
+      {
+        "users": [
+          {
+            "name": "guest",
+            "password_hash": "obLD1MWQghB4VYycO80mo/BS12CAgKx2HaNpNWrVbVcF82D3",
+            "hashing_algorithm": "rabbit_password_hashing_sha256",
+            "tags": "administrator"
+          }
+        ],
+        "vhosts": [
+          {
+            "name": "/"
+          }
+        ],
+        "permissions": [
+          {
+            "user": "guest",
+            "vhost": "/",
+            "configure": ".*",
+            "write": ".*",
+            "read": ".*"
+          }
+        ],
+        "queues": [
+          {
+            "name": "demo.message.queue",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+              "x-queue-type": "quorum"
+            }
+          }
+        ]
+      }

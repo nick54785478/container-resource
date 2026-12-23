@@ -1,0 +1,20 @@
+name: amqp-artemis
+
+services:
+  artemis:
+    image: apache/activemq-artemis:latest-alpine
+    container_name: amqp-artemis
+    hostname: amqp-artemis
+    ports:
+      - "${ARTEMIS_AMQP_PORT:-5672}:5672"     # AMQP 1.0
+      - "${ARTEMIS_CORE_PORT:-61616}:61616"   # Core / Multi-protocol
+      - "${ARTEMIS_CONSOLE_PORT:-8161}:8161"  # Web Console (http://localhost:8161/console)
+    environment:
+      ARTEMIS_USER: ${ARTEMIS_USER:-artemis}
+      ARTEMIS_PASSWORD: ${ARTEMIS_PASSWORD:-artemis}
+      EXTRA_ARGS: ${ARTEMIS_EXTRA_ARGS:---http-host 0.0.0.0 --relax-jolokia}
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "5672"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

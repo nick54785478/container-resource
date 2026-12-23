@@ -1,6 +1,6 @@
 # container-resource
 
-常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **35 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
+常用開發、基礎設施與複合架構的 Docker Compose 資源集合，共收錄 **37 組**開箱即用的容器編排環境，依中間件類型與架構用途分為 6 大類管理。
 
 ## 快速導覽
 
@@ -8,7 +8,7 @@
 - [各分類服務清單](#各分類服務清單)
   - [`rdbms/` — 關聯式資料庫](#rdbms--關聯式資料庫)（4）
   - [`nosql/` — NoSQL、快取與事件資料庫](#nosql--nosql快取與事件資料庫)（5）
-  - [`mq/` — 訊息佇列與事件串流](#mq--訊息佇列與事件串流)（3）
+  - [`mq/` — 訊息佇列與事件串流](#mq--訊息佇列與事件串流)（5）
   - [`storage/` — 物件儲存與檔案傳輸](#storage--物件儲存與檔案傳輸)（3）
   - [`architecture/` — 複合架構與平台整合](#architecture--複合架構與平台整合)（19）
   - [`devtools/` — 開發與測試輔助工具](#devtools--開發與測試輔助工具)（1）
@@ -38,7 +38,10 @@
 │   ├── kafka/
 │   │   ├── kafka/              # Kafka 單節點 (KRaft) + Kafka UI
 │   │   └── kafka集群/          # Kafka 3 節點集群 + ZooKeeper + Kafka Manager
-│   └── rabbitmq/               # RabbitMQ 3 + Management UI
+│   ├── rabbitmq/               # RabbitMQ 環境集合
+│   │   ├── rabbitmq3.x/        # RabbitMQ 3.x + Management UI
+│   │   └── rabbitmq4.x/        # RabbitMQ 4.x (原生 AMQP 1.0 + Quorum Queue)
+│   └── artemis/                # Apache ActiveMQ Artemis (AMQP 1.0 / Multi-protocol)
 ├── storage/                    # 物件儲存與檔案傳輸
 │   ├── minio/                  # MinIO (S3 相容)
 │   ├── rustfs/                 # RustFS (S3 相容)
@@ -106,7 +109,9 @@
 | :--- | :--- | :--- |
 | `mq/kafka/kafka/` | Kafka 單節點 (KRaft 模式) + Kafka UI | [README.md](./mq/kafka/kafka/README.md) |
 | `mq/kafka/kafka集群/` | Kafka 3 節點集群 + ZooKeeper + Kafka Manager | [README.md](./mq/kafka/kafka集群/README.md) |
-| `mq/rabbitmq/` | RabbitMQ 3 (含 Management UI) | [README.md](./mq/rabbitmq/README.md) |
+| `mq/rabbitmq/rabbitmq3.x/` | RabbitMQ 3.x（含 Management UI） | [README.md](./mq/rabbitmq/rabbitmq3.x/README.md) |
+| `mq/rabbitmq/rabbitmq4.x/` | RabbitMQ 4.x（原生 AMQP 1.0 + Quorum Queue + Inline Configs） | [README.md](./mq/rabbitmq/rabbitmq4.x/README.md) |
+| `mq/artemis/` | Apache ActiveMQ Artemis（AMQP 1.0 / Multi-protocol + Web Console） | [README.md](./mq/artemis/README.md) |
 
 ### `storage/` — 物件儲存與檔案傳輸
 
