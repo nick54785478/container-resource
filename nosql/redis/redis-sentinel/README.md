@@ -23,9 +23,9 @@ nosql/redis/redis-sentinel/
 
 | 角色 | 容器名稱 | Image | 連接埠 | 備註 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Redis Master** | `redis-master` | `redis:7.2` | `6379` | 啟用 AOF 持久化，密碼 `redis123` |
-| **Redis Replica 1** | `redis-replica-1` | `redis:7.2` | `6380` → `6379` | 複製自 `redis-master`，密碼 `redis123` |
-| **Redis Replica 2** | `redis-replica-2` | `redis:7.2` | `6381` → `6379` | 複製自 `redis-master`，密碼 `redis123` |
+| **Redis Master** | `redis-master` | `redis:7.2` | `6379` | 啟用 **RDB + AOF 混合持久化**（掛載 `./data/master`），密碼 `redis123` |
+| **Redis Replica 1** | `redis-replica-1` | `redis:7.2` | `6380` → `6379` | 複製自 `redis-master`，啟用 **RDB 持久化**（掛載 `./data/replica-1`），密碼 `redis123` |
+| **Redis Replica 2** | `redis-replica-2` | `redis:7.2` | `6381` → `6379` | 複製自 `redis-master`，啟用 **RDB 持久化**（掛載 `./data/replica-2`），密碼 `redis123` |
 | **Sentinel 1** | `redis-sentinel-1` | `redis:7.2` | `26379` | 監控 `mymaster`（Quorum = `2`） |
 | **Sentinel 2** | `redis-sentinel-2` | `redis:7.2` | `26380` → `26379` | 監控 `mymaster`（Quorum = `2`） |
 | **Sentinel 3** | `redis-sentinel-3` | `redis:7.2` | `26381` → `26379` | 監控 `mymaster`（Quorum = `2`） |
@@ -38,6 +38,20 @@ nosql/redis/redis-sentinel/
 - **認證密碼**：`redis123`
 - **DNS 解析**：啟用 `sentinel resolve-hostnames yes` 與 `sentinel announce-hostnames yes`
 - **Failover 參數**：`down-after-milliseconds 3000`（3 秒無回應判定主觀下線）、`failover-timeout 10000`（10 秒）、`parallel-syncs 1`
+
+## 持久化與災害復原機制（RDB / AOF）
+
+本環境針對資料落地與異常重啟復原採用「**Master 混合持久化（RDB + AOF）＋ Replica 純 RDB**」配置：
+
+- **Master（`redis-master`）— RDB + AOF 混合持久化**：
+  - **RDB 快照**：`--save 900 1 --save 300 10 --save 60 10000`（產出 `/data/dump.rdb`）
+  - **AOF 混合模式**：`--appendonly yes --aof-use-rdb-preamble yes`（Redis 7.2 Multi-Part AOF 存放於 `/data/appendonlydir/`，兼顧秒級資料完整度與快速重啟恢復）
+  - **重啟載入順序**：同時啟用 RDB 與 AOF 時，Redis 會**優先載入 AOF**（`DB loaded from append only file`）。
+- **Replicas（`redis-replica-1` / `redis-replica-2`）— RDB 快照**：
+  - 啟用相同 `--save` 條件將快照寫入 `./data/replica-1` 與 `./data/replica-2`，重啟時優先載入本地 `dump.rdb` 後再向當前 Master 同步增量資料。
+  - 若生產環境希望任意 Replica 在 Failover 升格為新 Master 後同樣具備秒級 AOF 保護，可於兩個 Replica 補上 `--appendonly yes --aof-use-rdb-preamble yes`。
+
+> 詳細原理、刷盤策略與復原流程請參閱 [`docs/recovery-mechanism.md`](./docs/recovery-mechanism.md) 與 [`docs/rdb-vs-aof.md`](./docs/rdb-vs-aof.md)。
 
 ## 快速啟動
 
