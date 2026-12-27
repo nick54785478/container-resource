@@ -2,6 +2,39 @@
 
 基於 Docker Compose 建置的 **Redis 7.2 Sentinel** 高可用（HA）與自動故障轉移（Failover）環境。
 
+## 架構總覽（1 主 2 從 3 哨兵）
+
+本架構將**資料儲存層（Data Nodes）**與**監控決策層（Sentinel Nodes）**分離，透過主從非同步複製與多數決選舉機制，解決單節點 Redis 的單點故障（SPOF）問題：
+
+```mermaid
+flowchart TB
+    AP["應用程式 (AP / Redis Client)"] -->|"1. 查詢 mymaster 與訂閱切換 (:26379)"| Sentinels
+    AP ==>|"2. 直連當前 Master 讀寫 (:6379)"| Master
+
+    subgraph Sentinels["監控決策層（3 Sentinels，Quorum = 2）"]
+        S1["redis-sentinel-1<br/>:26379"]
+        S2["redis-sentinel-2<br/>:26380"]
+        S3["redis-sentinel-3<br/>:26381"]
+        S1 <-->|"Gossip 互相偵測與投票"| S2
+        S2 <--> S3
+        S1 <--> S3
+    end
+
+    subgraph Data["資料儲存層（1 Master + 2 Replicas）"]
+        Master["redis-master (:6379)<br/>讀寫主節點 · RDB + AOF 混合"]
+        R1["redis-replica-1 (:6380)<br/>唯讀從節點 · RDB"]
+        R2["redis-replica-2 (:6381)<br/>唯讀從節點 · RDB"]
+        Master -->|"非同步資料複製"| R1
+        Master -->|"非同步資料複製"| R2
+    end
+
+    Sentinels -.->|"心跳監控 / 自動故障轉移"| Data
+```
+
+- **1 主 2 從（資料層）**：`redis-master` 負責處理所有寫入並將資料非同步複製至 `redis-replica-1`、`redis-replica-2`；即使 1 台資料節點故障，仍保留至少 1 份完整備份可立即接管服務。
+- **3 哨兵（監控層，Quorum = 2）**：採用奇數節點設計，避免偶數節點發生腦裂（Split-Brain）平票。當至少 **2 台**哨兵同時判定 Master 斷線（主觀下線 `+sdown` → 客觀下線 `+odown`），即啟動選舉選出 Leader 哨兵，自動將其中一台 Replica 升格為新 Master（`+switch-master`），並將其餘節點改為跟隨新 Master。
+- **服務發現（不需反向代理）**：AP 透過 Client 驅動連線至 Sentinel（`26379`）取得當前 Master 位址後直接讀寫，Failover 發生時自動切換，詳見 [`docs/app-connection-guide.md`](./docs/app-connection-guide.md)。
+
 ## 目錄結構
 
 ```text
