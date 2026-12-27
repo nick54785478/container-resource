@@ -9,6 +9,12 @@ nosql/redis/redis-sentinel/
 ├── docker-compose.yml
 ├── sentinel.conf
 ├── run.sh
+├── docs/
+│   ├── recovery-mechanism.md # 本環境實際資料復原機制解析
+│   ├── rdb-vs-aof.md         # RDB vs AOF 與混合持久化原理說明
+│   ├── rdb-test.md           # RDB 持久化測試指南
+│   ├── sentinel-test.md      # Sentinel 故障轉移測試指南
+│   └── images/
 └── README.md
 ```
 
@@ -58,3 +64,10 @@ docker exec -it redis-sentinel-1 redis-cli -p 26379 SENTINEL get-master-addr-by-
 # 模擬 Master 故障測試自動 Failover
 docker stop redis-master
 ```
+
+## 持久化架構與測試文件
+
+- [本專案 Redis Sentinel 資料復原機制說明](./docs/recovery-mechanism.md)（分析本環境 Master 混合模式與 Replica 純 RDB 配置）
+- [Redis 持久化機制解析：RDB vs AOF 與混合模式](./docs/rdb-vs-aof.md)（原理、刷盤策略與優缺點對照）
+- [Redis RDB 持久化測試指南](./docs/rdb-test.md)
+- [Redis 哨兵（Sentinel）故障轉移測試指南](./docs/sentinel-test.md)
