@@ -10,10 +10,11 @@ nosql/redis/redis-sentinel/
 ├── sentinel.conf
 ├── run.sh
 ├── docs/
-│   ├── recovery-mechanism.md # 本環境實際資料復原機制解析
-│   ├── rdb-vs-aof.md         # RDB vs AOF 與混合持久化原理說明
-│   ├── rdb-test.md           # RDB 持久化測試指南
-│   ├── sentinel-test.md      # Sentinel 故障轉移測試指南
+│   ├── app-connection-guide.md # AP 介接 Redis Sentinel 連線指南（Docker & K8s）
+│   ├── recovery-mechanism.md   # 本環境實際資料復原機制解析
+│   ├── rdb-vs-aof.md           # RDB vs AOF 與混合持久化原理說明
+│   ├── rdb-test.md             # RDB 持久化測試指南
+│   ├── sentinel-test.md        # Sentinel 故障轉移測試指南
 │   └── images/
 └── README.md
 ```
@@ -67,6 +68,7 @@ docker stop redis-master
 
 ## 持久化架構與測試文件
 
+- [應用程式（AP）介接 Redis Sentinel 連線指南](./docs/app-connection-guide.md)（總機模式原理、為何不需 Nginx、Docker 與 K8s 配置範例）
 - [本專案 Redis Sentinel 資料復原機制說明](./docs/recovery-mechanism.md)（分析本環境 Master 混合模式與 Replica 純 RDB 配置）
 - [Redis 持久化機制解析：RDB vs AOF 與混合模式](./docs/rdb-vs-aof.md)（原理、刷盤策略與優缺點對照）
 - [Redis RDB 持久化測試指南](./docs/rdb-test.md)
