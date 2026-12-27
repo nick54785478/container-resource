@@ -1,4 +1,4 @@
-# OTel + LGTM Stack 部署與驗收指南
+# 雲原生全訊號可觀測性平台（OTel + LGTM Stack + RustFS）
 
 本專案整合 **OpenTelemetry Collector** 與 **LGTM Stack**（Loki、Grafana、Tempo、Prometheus），並搭配 **RustFS** 作為 S3 相容物件儲存後端，提供完整的可觀測性（Metrics、Logs、Traces）三訊號收集、儲存、視覺化與雙向關聯跳轉功能。
 
